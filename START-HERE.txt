@@ -1,0 +1,234 @@
+CUSTOM PODCAST STUDIO 0.9.0 - A SEPARATE FULL-QUALITY TRACK FOR EVERY PERSON
+
+Full change history: HANDOVER.md, section 9 (log), in this folder.
+
+HELP & SUPPORT INSIDE THE APP (NEW IN 0.9.0)
+Click "Help & support" in the left menu (or the ? at the top). It explains
+every part of the studio and has step-by-step fixes for common problems.
+Guests can open it too, even during a call, and can "Report a problem"; you
+see their reports under Help & support > Problem reports.
+As the host you can EDIT any help article, write new ones or hide one, right
+in the app. Guests see your change straight away, no new version needed.
+Your edits are saved in the "help-custom" folder. WHEN YOU MOVE TO A NEW
+VERSION, COPY THE OLD FOLDER'S "help-custom" FOLDER INTO THE NEW ONE.
+
+BEST-QUALITY RECORDINGS (0.8.0) - READ THIS FIRST
+Which file to use, in the session folder (recordings/<date>-<title>-<id>/):
+  final-mix.wav    THE finished audio: everyone's voice, lined up, balanced
+                   and protected from clipping. Built automatically on your
+                   computer once every voice track has arrived (see the
+                   "Finished files" panel under the record button).
+  final-video.mp4  Everyone's own camera side by side, in sync with
+                   final-mix.wav. Click "Make final video" (needs ffmpeg,
+                   see below).
+  *-voice.wav      Each person's untouched, full-quality voice (for editing).
+  *-video.webm     Each person's own camera (for editing).
+  backup-call-*    Recordings of the live call. LOWER QUALITY (this is what
+                   sounded thin/muffled before). Only use if something failed.
+How it works: each person's voice is recorded uncompressed (WAV) on their own
+device, without noise suppression or automatic volume, while the live call
+keeps those for comfort. The studio records timing as it goes and corrects
+the small speed differences between devices so the voices don't drift apart
+over an hour.
+Final video: install the free ffmpeg tool once on the host computer:
+  Windows: open Command Prompt and run   winget install --id Gyan.FFmpeg -e
+  Mac:     open Terminal and run          brew install ffmpeg
+  The button turns on by itself; if not, restart the launcher.
+For crisp sound:
+  - Wear WIRED headphones or earbuds, and tick "I wear headphones" (Settings
+    for the host, in the join window for guests). This removes echo.
+  - Don't use a Bluetooth headset's microphone (AirPods etc.): while the mic
+    is in use, Bluetooth switches to low-quality call audio. Use the computer
+    or phone microphone, or a USB microphone, with wired headphones.
+  - Speak a hand's width to a forearm's length from the mic; quiet, soft room.
+  - If the app warns that your mic is too loud, move back a little.
+Upload size: the WAV voice files are about 350 MB per person per hour, sent
+to the host during and after the call. On mobile data this is a lot; Wi-Fi is
+best. Keep the tab open until the host sees every track arrive.
+
+HEARING EACH OTHER (NEW IN 0.7.0)
+- You now hear guests (and they hear you) even when a direct call between
+  your two networks can't connect: the audio automatically goes through
+  your own studio app instead, over the same guest link. No account,
+  setup or extra install is needed.
+- The Guest status panel shows "Connected via studio relay" when this is
+  in use. Expect a small delay (well under a second) on the relay; it
+  switches back to the faster direct call by itself when that works.
+- The relay is for the live conversation only. Recordings are still made
+  at full quality on each person's own device and sent to you.
+- Wear headphones. The relayed audio may not get echo cancellation in every
+  browser, so without headphones guests may hear an echo of themselves.
+- You normally don't hear yourself (that would echo). To hear yourself, tap
+  the headphones button next to the microphone button. Headphones only.
+- If you hear nothing: tap "Turn on sound" if it appears, check your volume,
+  and check the Guest status panel. Video is not sent over the relay; each
+  person's own camera recording is still saved.
+
+GUESTS WHO SEE "MICROPHONE BLOCKED" WHEN IT IS ALREADY ALLOWED (0.6.0)
+1. Before the call, send guests the MICROPHONE CHECK link (Invite guests >
+   Create remote session; it is shown under the invitation). It ends in
+   /#check. They press "Check my microphone" and follow what it says.
+2. The app now tells them the real cause and exact steps, for example:
+   - Windows/Mac settings blocking the browser (the browser itself says
+     Allow, but the computer's privacy setting overrides it)
+   - the link opened inside Instagram/Facebook/another app: open in
+     Safari or Chrome instead
+   - microphone busy in another app (Zoom, Teams, FaceTime)
+   - only the camera refused: they now join with microphone only
+3. If a guest still can't join, your studio shows "Guests who couldn't
+   start their microphone" with their device and the reason.
+4. Each time you restart the launcher the guest address changes, so
+   browsers may ask for permission again. That is normal.
+
+WHAT CHANGED IN 0.4.0
+Before, the guest's voice in your file came through the internet call, so
+any dropout or compression on the Canada-UK link ended up in the episode.
+Now each person's own microphone is recorded on their own device and sent
+to the host computer as a separate file. Call glitches no longer reach the
+final audio. Guests do not press anything: they record automatically while
+the host records.
+
+FIRST: Keep your old app folder and downloaded recordings until you have
+tested this version. Stop the old app with Ctrl+C before starting this one.
+Extract this ZIP fully. Do not run launchers from inside the ZIP viewer.
+
+ONE-TIME INSTALLATION
+1. Install Node.js 24 LTS from https://nodejs.org/en/download if needed.
+2. Install cloudflared from https://developers.cloudflare.com/tunnel/downloads/.
+   Windows: choose the appropriate MSI installer (normally 64-bit).
+   Mac: if you use Homebrew, run: brew install cloudflared
+   Alternatively, download the official executable and place it inside
+   this app's tools folder, named cloudflared.exe (Windows) or cloudflared
+   (Mac). The Mac executable needs execution permission.
+3. Close and reopen your terminal after installation so it finds cloudflared.
+   The app itself needs no npm install; its runnable build is included.
+
+START A GUEST EPISODE
+1. Windows: double-click Start-Guest-Studio-Windows.cmd.
+   Mac: double-click Start-Guest-Studio-Mac.command.
+   If macOS blocks the downloaded launcher, use Terminal: type cd and a
+   space, drag this extracted custom-podcast-studio folder into Terminal,
+   press Enter, then run: node scripts/start-guests.mjs
+2. The launcher creates a temporary public HTTPS address and starts the app.
+   No Render account, ChatGPT account or OpenAI API key is required.
+   Leave the launcher window open. Do not edit PUBLIC_ORIGIN manually.
+3. HOST: open http://localhost:3000 in Chrome or Edge on this computer.
+   Use the private host access code shown in the launcher window.
+   Host sign-in is available only at the local address in guest mode.
+4. (Optional) Choose recording folder. In a remote session this is no
+   longer needed: every track is saved automatically in the app's
+   "recordings" folder (the launcher window shows the full path).
+5. Choose Video or Audio, enter the episode title and your display name,
+   then enable your camera/microphone. Allow the browser's permission prompt.
+6. Click Invite guests, then Create remote session, then Copy invitation.
+   Send this full invitation to your guest yourself. Do not send the host
+   access code. Up to three guests can join you (four people total).
+7. GUEST: open the invitation in a browser, enter a display name, agree to
+   the recording notice, join and allow camera/microphone access.
+8. Wait until every guest is connected. EVERYONE WEARS HEADPHONES. Check
+   that you can hear each other and see video, if using Video mode.
+   With headphones on, consider turning off "Reduce echo and background
+   noise" in Studio settings (before enabling the mic) for a more natural
+   sound.
+9. Click Start recording on the HOST computer. The guest's screen changes
+   to "Recording your track" by itself. Clap once at the start (helps
+   line up the tracks later). Do a 20-second test first.
+10. Click Stop & save. Then WAIT: under the controls, "Tracks on this
+   computer" lists each person's files. Do not end the session or let
+   guests close their tab until every line has a tick. Guests see
+   "Your track has arrived safely" when theirs is done.
+   Pause is not available in remote sessions (it would put tracks out
+   of sync). Just keep talking and cut in editing.
+
+WHERE THE FILES GO (REMOTE SESSIONS)
+custom-podcast-studio/recordings/<date>-<episode title>-<id>/
+  host-<YourName>-xxxxxx.webm    your own voice, full quality
+  guest-<Name>-xxxxxx.webm       each guest's own voice, full quality
+  ...-video.webm                 each person's own camera (Video mode)
+  mix-audio.webm / mix-video.webm  the mixed call as you heard it (reference)
+  session.json                   who is who, and how far each track starts
+                                 after the first one (offsetSeconds)
+USE THE PER-PERSON FILES FOR THE EPISODE. The mix is only a backup/reference.
+
+PREPARING FOR YOUR EDITOR (optional)
+Audacity, Reaper and Descript open these .webm files directly. For editors
+that struggle with them (e.g. Premiere, DaVinci Resolve), install ffmpeg
+(https://ffmpeg.org/download.html; Windows: winget install ffmpeg;
+Mac: brew install ffmpeg) and double-click Prepare-For-Editing-Windows.cmd
+or Prepare-For-Editing-Mac.command. It converts the newest session into
+WAV (voices) and MP4 (cameras) in a for-editing subfolder, already shifted
+so they all start together. Place them all at the start of your timeline
+and check the clap lines up; nudge if needed.
+
+IF SOMETHING GOES WRONG WITH A GUEST'S UPLOAD
+If a guest's internet drops, their recording continues on their device
+and catches up when they reconnect. If their track can never arrive (for
+example they closed the tab early), they still have a copy in their
+browser, BUT only while your launcher keeps running the same guest
+address. Before you restart the studio: ask them to reopen the invitation
+link, choose My recordings and download their track, then send it to you.
+After a restart the address changes and that copy can no longer be reached
+from the new link.
+
+WHERE THE FILES GO (SOLO, OR THE OPTIONAL CHOSEN FOLDER)
+The chosen folder receives a new subfolder for each take, named with the
+date, episode title and a short unique identifier: audio.webm, plus
+video.webm in Video mode (formats may vary). In remote sessions the chosen
+folder also receives track.webm (your own voice) and the mixed files.
+
+The browser keeps an additional copy under My recordings. If folder saving
+fails, the app warns you: keep the tab open and download the take manually.
+Finished folder files are committed when Stop & save closes them. A browser
+crash or power failure before stopping can leave those files incomplete or
+absent. Saved browser chunks may allow recovery; they are not guaranteed.
+Deleting a take in the app removes the browser copy, not files in your folder.
+Select your folder again whenever you reopen the page.
+
+SOLO / OFFLINE RECORDING
+Use Start-Studio-Windows.cmd or Start-Studio-Mac.command instead.
+The host still opens http://localhost:3000. No tunnel is needed for solo use.
+Chrome or Edge supports direct folder saving. Other browsers may require
+manual downloads. Solo use works offline after installation.
+
+NETWORK LIMITATIONS AND TROUBLESHOOTING
+- Keep this computer awake, connected to the internet and the studio visible.
+- Quick Tunnels are for testing and development, with no uptime guarantee.
+  The guest address changes when restarted. Create and send a fresh session
+  invitation after restarting. The host stays at localhost so its browser
+  recordings remain accessible in the same browser/profile.
+- If you made recordings at a previous public URL, download them there first;
+  this update cannot move recordings between browser origins automatically.
+- A tunnel exposes the website; WebRTC separately connects audio/video.
+  The default is a direct connection using a public STUN service. A restrictive
+  router or firewall may require TURN relay credentials. A public test relay
+  is not assumed to work. No relay account or paid service has been created.
+- If guests cannot connect, first test a different network. To use TURN, add
+  the ICE-server array from your provider to the private .env file as:
+  RTC_ICE_SERVERS_JSON=[{"urls":"turns:YOUR-RELAY:443","username":"YOUR-USER","credential":"YOUR-PASSWORD"}]
+  Replace all placeholders, then restart the launcher. Do not commit or share
+  your .env file. See README.md for more details.
+- For a stable public URL, configure a permanent HTTPS tunnel separately,
+  then set STUDIO_PUBLIC_URL=https://your-studio-domain in .env. The launcher
+  will use that route instead of creating a temporary one.
+- Port already in use: stop the previous studio terminal with Ctrl+C.
+- If the tunnel disconnects, stop and save locally, check the take and restart
+  guest access. Missing guest media during a disconnect cannot be recovered
+  from the host's recording.
+
+VERIFICATION (0.4.0)
+Tested in real Chrome browsers (two separate instances, host at localhost
+and guest through an HTTPS address like the tunnel), with simulated
+microphones and cameras: each person's file contained only their own
+voice, video mode produced each person's own 720p camera file, an 8-second
+guest network outage was recovered with no gap, and the recorded offsets
+lined the tracks up to within about 0.07 s. NOT yet tested: your real
+microphones, a real Cloudflare tunnel, a real Canada-UK connection, Safari
+or phones as guests, and hour-long recordings. Please do the 20-second
+test first.
+
+Earlier automated tests cover invitation/security boundaries, host-only controls,
+mixed-source input, file completion, folder-save failure recovery, composite
+video/audio file writers and launcher setup with a simulated tunnel process.
+A real camera/microphone and live call across your networks still need the
+short test described above. This package has not been installed on your PC
+by its developers.

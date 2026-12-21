@@ -1,0 +1,1 @@
+{"name": "Custom Podcast Studio", "short_name": "Podcast Studio", "start_url": "/", "display": "standalone", "background_color": "#101217", "theme_color": "#101217", "icons": [{"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}

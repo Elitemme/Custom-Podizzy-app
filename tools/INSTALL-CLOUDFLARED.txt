@@ -1,0 +1,8 @@
+Install cloudflared from https://developers.cloudflare.com/tunnel/downloads/.
+
+The launcher first checks for a binary in this folder, then checks your PATH.
+Windows binary name: cloudflared.exe
+Mac binary name: cloudflared (must have execution permission)
+
+The official MSI installer (Windows) or brew install cloudflared (Mac) is
+usually simpler than placing the binary here. The binary is not included.

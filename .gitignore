@@ -1,0 +1,11 @@
+node_modules/
+dist/
+server/generated/
+data/
+.env
+.env.*
+!.env.example
+*.log
+tools/
+recordings/
+help-custom/
