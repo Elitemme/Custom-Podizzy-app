@@ -133,6 +133,24 @@ export async function acquireMedia(options: AcquireOptions, env: Environment = d
   return { stream: mic, cameraProblem: classifyMediaError(cameraError, "camera", env), attempts };
 }
 
+export type RecordingMic = { stream: MediaStream; separate: boolean; echoRisk: boolean };
+/**
+ * The microphone for the recording: a separate capture without noise suppression or automatic volume, so the voice stays natural.
+ * Without headphones it must cancel echo. A plain `echoCancellation: true` is only a wish, and Chrome drops it when the other
+ * processing is off, so it is required ("exact") and then checked. If the browser can't do it, the live call's microphone
+ * (which does cancel echo) is recorded instead. echoRisk: nothing available cancels echo.
+ */
+export async function acquireRecordingMic(live: MediaStreamTrack, options: { headphones: boolean; separate: boolean }, gum: GUM = c => navigator.mediaDevices.getUserMedia(c), makeStream: (tracks: MediaStreamTrack[]) => MediaStream = t => new MediaStream(t)): Promise<RecordingMic> {
+  const cancels = (track?: MediaStreamTrack) => track?.getSettings().echoCancellation !== false;
+  if (options.separate) try {
+    const deviceId = live.getSettings().deviceId;
+    const raw = await gum({ audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), echoCancellation: options.headphones ? false : { exact: true }, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } } });
+    if (options.headphones || cancels(raw.getAudioTracks()[0])) return { stream: raw, separate: true, echoRisk: false };
+    raw.getTracks().forEach(t => t.stop());
+  } catch { /* Use the live call's microphone. */ }
+  return { stream: makeStream([live]), separate: false, echoRisk: !options.headphones && !cancels(live) };
+}
+
 export async function permissionState(name: MediaKind): Promise<"granted" | "denied" | "prompt" | "unknown"> {
   try { const status = await navigator.permissions?.query({ name: name as PermissionName }); return (status?.state as "granted" | "denied" | "prompt") ?? "unknown"; } catch { return "unknown"; }
 }

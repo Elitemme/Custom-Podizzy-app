@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { acquireMedia, classifyMediaError, detectEnvironment, diagnosticText, MediaAccessError } from "../lib/media.ts";
+import { acquireMedia, acquireRecordingMic, classifyMediaError, detectEnvironment, diagnosticText, MediaAccessError } from "../lib/media.ts";
 
 const UA = {
   iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
@@ -80,4 +80,20 @@ test("in-app browsers and insecure pages are explained before the browser is eve
 test("diagnostic text is useful and never includes the invitation secret", () => {
   const text = diagnosticText(env(UA.iphone), { microphone: "denied", error: "NotAllowedError: x" });
   assert.match(text, /iOS · Safari/); assert.match(text, /microphone: denied/); assert.doesNotMatch(text, /invite=|trycloudflare/);
+});
+
+test("without headphones the recording microphone must really cancel echo", async () => {
+  const track = (echoCancellation, id) => ({ id, kind: "audio", stopped: false, stop() { this.stopped = true; }, getSettings: () => ({ deviceId: "mic1", echoCancellation }) });
+  const of = t => ({ getAudioTracks: () => [t], getTracks: () => [t] }), wrap = tracks => of(tracks[0]);
+  const live = track(true, "live"); let asked;
+  const good = await acquireRecordingMic(live, { headphones: false, separate: true }, async c => { asked = c.audio; return of(track(true, "raw")); }, wrap);
+  assert.deepEqual(asked.echoCancellation, { exact: true }, "required, not a wish the browser may drop"); assert.equal(asked.noiseSuppression, false);
+  assert.equal(good.separate, true); assert.equal(good.echoRisk, false);
+  const ignored = track(false, "raw"), fallback = await acquireRecordingMic(live, { headphones: false, separate: true }, async () => of(ignored), wrap);
+  assert.equal(fallback.stream.getAudioTracks()[0].id, "live", "browser returned a mic without echo cancelling: use the live call's mic"); assert.equal(ignored.stopped, true); assert.equal(fallback.echoRisk, false);
+  const refused = await acquireRecordingMic(live, { headphones: false, separate: true }, async () => { throw err("OverconstrainedError"); }, wrap);
+  assert.equal(refused.separate, false); assert.equal(refused.echoRisk, false);
+  assert.equal((await acquireRecordingMic(track(false, "live"), { headphones: false, separate: false }, null, wrap)).echoRisk, true, "nothing cancels echo: warn");
+  const phones = await acquireRecordingMic(live, { headphones: true, separate: true }, async c => { asked = c.audio; return of(track(false, "raw")); }, wrap);
+  assert.equal(asked.echoCancellation, false); assert.equal(phones.separate, true); assert.equal(phones.echoRisk, false);
 });
