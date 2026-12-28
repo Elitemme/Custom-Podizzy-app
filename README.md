@@ -86,6 +86,7 @@ The app has its own help section: **Help & support** in the left menu (guests se
   - per-track fit of host-clock time vs sample index (drift and start);
   - cubic resampling onto one 48 kHz timeline;
   - 70 Hz high-pass, loudness levelling to about −20 dBFS speech, gentle expander;
+  - a microphone that only picks up someone else's voice from a speaker is turned down;
   - −1 dBFS look-ahead limiter, dithered 16-bit mono.
 - `server/finals.mjs` builds **final-video.mp4** with ffmpeg if installed: per-person cameras placed on the timeline, constant 30 fps, tiled 1280×720, final mix as audio.
   - API: `/api/final` (host only) and `/api/final/file`.

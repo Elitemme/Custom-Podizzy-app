@@ -74,3 +74,42 @@ test("short takes: precise audio-clock checkpoints give the drift; jittery arriv
   const jitterOnly = fitTiming(pts.map(({ frame, t }) => ({ frame, t })), 48000);
   assert.ok(Math.abs(jitterOnly.ppm + 100) > Math.abs(fit.ppm + 100), `arrival times alone are worse (${jitterOnly.ppm.toFixed(0)} ppm)`);
 });
+
+// Speech-like sound: noise in syllables with pauses, different for every seed. talk = [from, to] seconds.
+function speech(seconds, talk, seed, level = 0.2) {
+  const out = new Float32Array(48000 * seconds); let s = seed, low = 0, high = 0; const rand = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (const [from, to] of talk) for (let t = Math.round(from * 48000); t < to * 48000;) {
+    const length = Math.round((0.09 + rand() * 0.2) * 48000), loud = rand() < 0.2 ? 0 : level * (0.4 + rand() * 0.6);
+    for (let i = 0; i < length && t < out.length && t < to * 48000; i++, t++) { low += 0.25 * (rand() * 2 - 1 - low); high += 0.02 * (low - high); out[t] = loud * 2 * Math.sin(Math.PI * i / length) * (low - high); }
+  }
+  return out;
+}
+const db = (x, from, to) => { let p = 0; const a = Math.round(from * 48000), b = Math.round(to * 48000); for (let i = a; i < b; i++) p += x[i] * x[i]; return 10 * Math.log10(p / (b - a) + 1e-12); };
+const mixOf = (name, voices, options = {}) => { const result = mixTracks({ outPath: join(dir, name), tracks: voices.map((v, i) => ({ name: `P${i}`, path: writeWav(`${name}-${i}.wav`, v), points: checkpoints(0, v.length, 48000, 48000) })), ...options }); return { result, buf: readOut(join(dir, name)).buf }; };
+
+test("a voice leaking from someone's speakers is not heard twice, and nobody's own words are cut", () => {
+  // Guest talks 0–20 s; host (on speakers) talks 22–40 s. The guest leaks into the host's mic with a delay that changes mid-way,
+  // and louder at first while the call's automatic volume settles.
+  const guest = speech(40, [[0, 20]], 11), hostOwn = speech(40, [[22, 40]], 77, 0.15), host = hostOwn.slice(), noise = speech(40, [[0, 40]], 5, 0.0004);
+  for (let i = 0; i < host.length; i++) { const delay = Math.round((i < 48000 * 10 ? 0.43 : 0.28) * 48000); host[i] += (i < 48000 * 3 ? 0.7 : 0.35) * (guest[i - delay] ?? 0) + noise[i]; }
+  const clean = mixOf("clean.wav", [guest, hostOwn]), before = mixOf("before.wav", [guest, host], { bleed: false }), after = mixOf("after.wav", [guest, host]);
+  const error = m => { const diff = new Float32Array(48000 * 40); for (let i = 0; i < diff.length; i++) diff[i] = (m.buf[i] ?? 0) - (clean.buf[i] ?? 0); return db(diff, 1, 20) - db(clean.buf, 1, 20); };
+  assert.ok(error(before) > -12, `the leak is audible without the fix (${error(before).toFixed(1)} dB)`);
+  assert.ok(error(after) < -25, `leftover copy ${error(after).toFixed(1)} dB below the voice`);
+  assert.ok(Math.abs(db(after.buf, 22, 40) - db(clean.buf, 22, 40)) < 0.7, "the host's own speech keeps its level");
+  assert.ok(after.result.tracks[1].bleedSeconds > 14 && after.result.tracks[1].bleedSeconds < 23, `host bleed ${after.result.tracks[1].bleedSeconds} s`);
+  assert.ok(after.result.tracks[0].bleedSeconds < 0.5, `guest untouched (${after.result.tracks[0].bleedSeconds} s)`);
+});
+
+test("three people, one on speakers: talking over someone is kept", () => {
+  const a = speech(32, [[0, 16]], 3), b = speech(32, [[16, 32]], 9), own = speech(32, [[6, 9], [20, 23]], 21, 0.2), c = own.slice();
+  for (let i = 0; i < c.length; i++) c[i] += 0.25 * (a[i - 20000] ?? 0) + 0.2 * (b[i - 14000] ?? 0);
+  const { result } = mixOf("three.wav", [a, b, c]);
+  assert.ok(result.tracks[0].bleedSeconds < 0.5 && result.tracks[1].bleedSeconds < 0.5, "people with headphones are untouched");
+  assert.ok(result.tracks[2].bleedSeconds > 18 && result.tracks[2].bleedSeconds < 27, `only the leaked moments are turned down (${result.tracks[2].bleedSeconds} s of 26 s)`);
+});
+
+test("separate voices with no leak are left exactly as they were", () => {
+  const voices = [speech(24, [[0, 24]], 31), speech(24, [[0, 24]], 32)], { result } = mixOf("noleak.wav", voices);
+  assert.deepEqual(result.tracks.map(t => t.bleedSeconds), [0, 0]);
+});

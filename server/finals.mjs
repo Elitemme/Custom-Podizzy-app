@@ -74,7 +74,7 @@ export function createFinals({ db, root, appRoot }) {
       if (message.progress !== undefined) job.progress = message.progress;
       if (message.done) {
         renameSync(part, join(folder, "final-mix.wav"));
-        const info = { built: Date.now(), file: "final-mix.wav", ...message.done, note: "Built from each person's lossless voice track, aligned by recorded timing (clock drift corrected), levelled to about −20 dBFS speech, 70 Hz high-pass, gentle noise/bleed expander, −1 dBFS limiter. Mono 48 kHz 16-bit." };
+        const info = { built: Date.now(), file: "final-mix.wav", ...message.done, note: "Built from each person's lossless voice track, aligned by recorded timing (clock drift corrected), levelled to about −20 dBFS speech, microphones that only pick up someone else's voice from a speaker are turned down (bleedSeconds), 70 Hz high-pass, gentle noise expander, −1 dBFS limiter. Mono 48 kHz 16-bit." };
         writeFileSync(join(folder, "final-mix.json"), JSON.stringify(info, null, 2));
         jobs.set(key, { state: "done", result: info });
       }

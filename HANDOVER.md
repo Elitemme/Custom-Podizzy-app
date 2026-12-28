@@ -76,6 +76,15 @@ WebM from browsers has no duration header and variable frame rate (use the prepa
 
 ## 9. Log (newest first)
 
+### 2026-12-28 23:45 — Doubled voices without headphones: recording mic and final mix (agent: Claude)
+- Field report: in a real three-person episode, each headphone wearer was heard twice, 0.2–0.45 s late. The third person was on speakers.
+- Cause: `recordingMic()` asked for `echoCancellation: true` with noise suppression and auto-gain off. Chromium 159 treats that as a wish and returned `echoCancellation: false`. The live-call microphone did cancel echo, so the call sounded fine.
+- `lib/media.ts` `acquireRecordingMic()`: requires `{ exact: true }` without headphones, checks what came back, falls back to the live call's microphone, and warns when nothing cancels echo.
+- `server/bleed.mjs`, used by `server/mixer.mjs`: finds moments when a microphone only holds a delayed copy of someone else's voice and turns it down 36 dB. It also leaves those moments out of the loudness measurement. `final-mix.json` has `bleedSeconds` per person. Bleed underneath a person who is talking is left alone.
+- Measured in Chromium with a simulated speaker-to-mic path: leaked level −31 dB before, −73 dB after (also clean over the studio relay, which closes the 0.7.0 question for desktop Chromium).
+- **Not verified:** real speakers and microphones, Windows/macOS browsers, Safari/iPhone. The version number and the ZIP are unchanged.
+- Video stalls in the same episode are not addressed here.
+
 ### 2026-11-06 17:00 — 0.9.0 built, tested and packaged: Help & support centre (agent: Claude)
 **What shipped:**
 - `server/help.mjs`, `server/migrations/005-reports.sql`, and the `/api/help` routes in `server/app.mjs` (details in the 15:40 entry). Hosts can open hidden articles with `?all=1`, which makes "Show again" possible. Optional env `HELP_CUSTOM_DIR` (`server/index.mjs`).
