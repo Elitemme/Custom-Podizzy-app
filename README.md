@@ -80,7 +80,7 @@ The app has its own help section: **Help & support** in the left menu (guests se
 
 ## Recording quality and finished files (0.8.0)
 
-- Each participant records a lossless **48 kHz 16-bit WAV** of their own mic via an AudioWorklet (`public/recorder-worklet.js`, kind `track-pcm`). It has no noise suppression or auto-gain; echo cancellation is used only when "I wear headphones" is off. On Chrome/Edge/Firefox it's a separate raw capture alongside the processed call track; Safari/iOS use one capture with NS/AGC off. A compressed copy (Opus/AAC) is still made as a backup.
+- Each participant records a lossless **48 kHz 16-bit WAV** of their own mic via an AudioWorklet (`public/recorder-worklet.js`, kind `track-pcm`). In a session it is the same echo- and noise-cleaned signal the call sends, saved before it goes over the network; solo takes, or people who turn on "Record my microphone untouched", use an unprocessed capture. Safari/iOS apply one set of processing per microphone, so there the call and the recording both have noise suppression and auto-gain off. A compressed copy (Opus/AAC) is still made as a backup.
 - Every 1 s chunk carries a timing checkpoint: sample index, arrival time and precise audio-clock time (`getOutputTimestamp`). The server keeps them in `<file>.timing`.
 - `server/mixer.mjs` builds **final-mix.wav** in a worker thread:
   - per-track fit of host-clock time vs sample index (drift and start);

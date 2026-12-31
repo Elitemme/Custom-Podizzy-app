@@ -9,7 +9,7 @@ order: 3
 
 1. Open the **invitation link** your host sent you. On iPhone use **Safari**; on Android or a computer use **Chrome**, **Edge** or **Safari**.
    - If the link opened inside Instagram, Facebook, Messenger or a similar app, open it in your real browser instead (the app will tell you how).
-2. Type your **name**, tick the agreement box, and tick **I'm wearing headphones** if you are.
+2. Type your **name**, and tick the agreement box.
 3. Press **Join session** and choose **Allow** when your browser asks for the microphone (and camera).
 4. You'll see **Your checklist** on the right. When everything is green, the host is getting you.
 5. **You don't need to press anything.** When the host presses record, your screen shows **Recording your track**, and your voice is saved on your device and sent to the host.

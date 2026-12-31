@@ -135,20 +135,19 @@ export async function acquireMedia(options: AcquireOptions, env: Environment = d
 
 export type RecordingMic = { stream: MediaStream; separate: boolean; echoRisk: boolean };
 /**
- * The microphone for the recording: a separate capture without noise suppression or automatic volume, so the voice stays natural.
- * Without headphones it must cancel echo. A plain `echoCancellation: true` is only a wish, and Chrome drops it when the other
- * processing is off, so it is required ("exact") and then checked. If the browser can't do it, the live call's microphone
- * (which does cancel echo) is recorded instead. echoRisk: nothing available cancels echo.
+ * The microphone the finished mix is made from. In a session this is the live call's own microphone signal, saved losslessly
+ * on this device before it goes over the internet: the browser has already removed the other people's voices and steady noise,
+ * exactly as they hear it. A second, less processed capture let loud speakers back in, so voices were heard twice.
+ * untouched: a separate capture with no processing at all, for solo takes, or when someone on headphones chose it.
+ * echoRisk: this browser isn't removing the speakers' sound.
  */
-export async function acquireRecordingMic(live: MediaStreamTrack, options: { headphones: boolean; separate: boolean }, gum: GUM = c => navigator.mediaDevices.getUserMedia(c), makeStream: (tracks: MediaStreamTrack[]) => MediaStream = t => new MediaStream(t)): Promise<RecordingMic> {
-  const cancels = (track?: MediaStreamTrack) => track?.getSettings().echoCancellation !== false;
-  if (options.separate) try {
+export async function acquireRecordingMic(live: MediaStreamTrack, options: { untouched: boolean }, gum: GUM = c => navigator.mediaDevices.getUserMedia(c), makeStream: (tracks: MediaStreamTrack[]) => MediaStream = t => new MediaStream(t)): Promise<RecordingMic> {
+  if (options.untouched) try {
     const deviceId = live.getSettings().deviceId;
-    const raw = await gum({ audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), echoCancellation: options.headphones ? false : { exact: true }, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } } });
-    if (options.headphones || cancels(raw.getAudioTracks()[0])) return { stream: raw, separate: true, echoRisk: false };
-    raw.getTracks().forEach(t => t.stop());
-  } catch { /* Use the live call's microphone. */ }
-  return { stream: makeStream([live]), separate: false, echoRisk: !options.headphones && !cancels(live) };
+    const raw = await gum({ audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } } });
+    return { stream: raw, separate: true, echoRisk: false };
+  } catch { /* Use the live microphone. */ }
+  return { stream: makeStream([live]), separate: false, echoRisk: !options.untouched && live.getSettings().echoCancellation === false };
 }
 
 export async function permissionState(name: MediaKind): Promise<"granted" | "denied" | "prompt" | "unknown"> {

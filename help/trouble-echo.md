@@ -10,14 +10,15 @@ order: 51
 **Cause:** sound from someone's **speakers** is picked up by their **microphone**, so the other person hears themselves back, and their voice also leaks into that recording.
 
 Headphones aren't required. Without them, the studio does two things:
-- Your recording uses **echo cancelling**, which removes the sound coming out of your speakers.
+- Your recording uses the **same cleaned-up microphone as the call**, with the sound of your speakers removed.
 - The final mix **turns down a microphone that is only picking up someone else**, so nobody is heard twice.
 
 **If you still hear an echo:**
-1. Check that nobody on speakers has **I wear headphones** / **I'm wearing headphones** ticked. It switches echo cancelling off.
+1. Check that nobody on speakers has **Record my microphone untouched** on in Studio settings.
 2. If a message says the browser can't keep your speakers' sound out of your recording, use headphones, or an up-to-date Chrome, Edge or Safari.
-3. Turn speaker volume down; keep the microphone away from speakers.
-4. **Hear myself** must only be used with headphones.
-5. For the cleanest sound when people talk over each other, wear headphones, wired if possible.
+3. **Two devices in the same room?** Use headphones on them, or mute one. Each device can only remove its own speakers' sound, so they pick each other up and can whistle.
+4. Turn speaker volume down; keep the microphone away from speakers.
+5. **Hear myself** must only be used with headphones.
+6. For the cleanest sound when people talk over each other, wear headphones, wired if possible.
 
 `final-mix.json` lists `bleedSeconds` for each person: how long their microphone was only hearing somebody else.

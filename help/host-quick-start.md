@@ -11,7 +11,7 @@ order: 2
 
 1. Install **Node.js 24** (nodejs.org) and **cloudflared** (Cloudflare's free tunnel tool). See [The launcher windows and the host code](#help/launchers).
 2. Optional but recommended: install **ffmpeg** so you can make the final video. See [Final video and ffmpeg](#help/final-video).
-3. Wear **wired headphones**. Tick **I wear headphones** in **Studio settings**.
+3. **Wired headphones** sound best, but speakers work too.
 
 ## Every session
 
