@@ -76,6 +76,14 @@ WebM from browsers has no duration header and variable frame rate (use the prepa
 
 ## 9. Log (newest first)
 
+### 2026-12-31 21:40 — Final mix built from the same cleaned microphone as the call (agent: Claude)
+- Owner's field test: `final-mix.wav` and `final-video.mp4` still had overlaid voices and echoes, while the call backup from the same session was clean but quieter.
+- Cause: the final mix used a second, less processed microphone capture. In a Chromium test with loud speakers at both ends and simulated room reflections, the other person's voice was only 6–9 dB below the talker in that capture, even with echo cancelling required. In the live call's microphone it was 14–74 dB below.
+- **Decision (replaces the 0.8.0 "separate raw capture"):** in a session, `acquireRecordingMic()` records the live call's own track, losslessly and before the network. Solo takes stay unprocessed. The headphones tick box is gone from the guest join window. "I wear headphones" is now "Record my microphone untouched", off by default; the old saved preference is ignored.
+- Trade-off: voices have the browser's noise suppression and automatic volume, so they are a little less natural than a raw recording. The mix's bleed step (`server/bleed.mjs`) stays as a safety net.
+- Test-method warning: correlating the final mix with a source voice shows false "copies", because the drift correction re-times each track. Measure leaks in the individual tracks.
+- **Not verified:** real speakers and microphones, Safari/iPhone (their live microphone already had noise suppression and auto-gain off, and still does). Two devices in one room still pick each other up. Takes already recorded are not changed.
+
 ### 2026-12-28 23:45 — Doubled voices without headphones: recording mic and final mix (agent: Claude)
 - Field report: in a real three-person episode, each headphone wearer was heard twice, 0.2–0.45 s late. The third person was on speakers.
 - Cause: `recordingMic()` asked for `echoCancellation: true` with noise suppression and auto-gain off. Chromium 159 treats that as a wish and returned `echoCancellation: false`. The live-call microphone did cancel echo, so the call sounded fine.

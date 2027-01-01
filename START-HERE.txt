@@ -21,13 +21,13 @@ Which file to use, in the session folder (recordings/<date>-<title>-<id>/):
   final-video.mp4  Everyone's own camera side by side, in sync with
                    final-mix.wav. Click "Make final video" (needs ffmpeg,
                    see below).
-  *-voice.wav      Each person's untouched, full-quality voice (for editing).
+  *-voice.wav      Each person's own voice, uncompressed (for editing).
   *-video.webm     Each person's own camera (for editing).
   backup-call-*    Recordings of the live call. LOWER QUALITY (this is what
                    sounded thin/muffled before). Only use if something failed.
 How it works: each person's voice is recorded uncompressed (WAV) on their own
-device, without noise suppression or automatic volume, while the live call
-keeps those for comfort. The studio records timing as it goes and corrects
+device, with the sound of their speakers and background noise already
+removed, before it goes over the internet. The studio records timing as it goes and corrects
 the small speed differences between devices so the voices don't drift apart
 over an hour.
 Final video: install the free ffmpeg tool once on the host computer:
@@ -35,8 +35,8 @@ Final video: install the free ffmpeg tool once on the host computer:
   Mac:     open Terminal and run          brew install ffmpeg
   The button turns on by itself; if not, restart the launcher.
 For crisp sound:
-  - Wear WIRED headphones or earbuds, and tick "I wear headphones" (Settings
-    for the host, in the join window for guests). This removes echo.
+  - Speakers work, but WIRED headphones or earbuds sound cleanest. Two
+    devices in the same room need headphones, or one of them muted.
   - Don't use a Bluetooth headset's microphone (AirPods etc.): while the mic
     is in use, Bluetooth switches to low-quality call audio. Use the computer
     or phone microphone, or a USB microphone, with wired headphones.
@@ -125,11 +125,8 @@ START A GUEST EPISODE
    access code. Up to three guests can join you (four people total).
 7. GUEST: open the invitation in a browser, enter a display name, agree to
    the recording notice, join and allow camera/microphone access.
-8. Wait until every guest is connected. EVERYONE WEARS HEADPHONES. Check
+8. Wait until every guest is connected. Headphones are best. Check
    that you can hear each other and see video, if using Video mode.
-   With headphones on, consider turning off "Reduce echo and background
-   noise" in Studio settings (before enabling the mic) for a more natural
-   sound.
 9. Click Start recording on the HOST computer. The guest's screen changes
    to "Recording your track" by itself. Clap once at the start (helps
    line up the tracks later). Do a 20-second test first.

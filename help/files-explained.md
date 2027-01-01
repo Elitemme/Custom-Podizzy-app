@@ -13,7 +13,7 @@ Each recording creates a folder like **recordings/2026-11-06T…-My-episode-1a2b
 |---|---|---|
 | **final-mix.wav** | Everyone's voice, lined up, balanced, protected from clipping | **Yes: publish this** |
 | **final-video.mp4** | Everyone's camera side by side, synced to final-mix.wav | **Yes: publish this** |
-| host-Name-xxxxxx-voice.wav, guest-Name-xxxxxx-voice.wav | Each person's untouched full-quality voice | For detailed editing |
+| host-Name-xxxxxx-voice.wav, guest-Name-xxxxxx-voice.wav | Each person's own voice, uncompressed | For detailed editing |
 | …-video.webm (or .mp4) | Each person's own camera | For detailed editing |
 | host-/guest-Name-xxxxxx.webm (or .m4a) | Compressed copy of each voice | Backup |
 | backup-call-audio / backup-call-video | Recording of the live call as the host heard it | **Emergency only** (lower quality) |

@@ -82,18 +82,16 @@ test("diagnostic text is useful and never includes the invitation secret", () =>
   assert.match(text, /iOS · Safari/); assert.match(text, /microphone: denied/); assert.doesNotMatch(text, /invite=|trycloudflare/);
 });
 
-test("without headphones the recording microphone must really cancel echo", async () => {
-  const track = (echoCancellation, id) => ({ id, kind: "audio", stopped: false, stop() { this.stopped = true; }, getSettings: () => ({ deviceId: "mic1", echoCancellation }) });
-  const of = t => ({ getAudioTracks: () => [t], getTracks: () => [t] }), wrap = tracks => of(tracks[0]);
-  const live = track(true, "live"); let asked;
-  const good = await acquireRecordingMic(live, { headphones: false, separate: true }, async c => { asked = c.audio; return of(track(true, "raw")); }, wrap);
-  assert.deepEqual(asked.echoCancellation, { exact: true }, "required, not a wish the browser may drop"); assert.equal(asked.noiseSuppression, false);
-  assert.equal(good.separate, true); assert.equal(good.echoRisk, false);
-  const ignored = track(false, "raw"), fallback = await acquireRecordingMic(live, { headphones: false, separate: true }, async () => of(ignored), wrap);
-  assert.equal(fallback.stream.getAudioTracks()[0].id, "live", "browser returned a mic without echo cancelling: use the live call's mic"); assert.equal(ignored.stopped, true); assert.equal(fallback.echoRisk, false);
-  const refused = await acquireRecordingMic(live, { headphones: false, separate: true }, async () => { throw err("OverconstrainedError"); }, wrap);
-  assert.equal(refused.separate, false); assert.equal(refused.echoRisk, false);
-  assert.equal((await acquireRecordingMic(track(false, "live"), { headphones: false, separate: false }, null, wrap)).echoRisk, true, "nothing cancels echo: warn");
-  const phones = await acquireRecordingMic(live, { headphones: true, separate: true }, async c => { asked = c.audio; return of(track(false, "raw")); }, wrap);
-  assert.equal(asked.echoCancellation, false); assert.equal(phones.separate, true); assert.equal(phones.echoRisk, false);
+test("sessions record the live call's cleaned microphone; only untouched recordings open a raw one", async () => {
+  const track = (echoCancellation, id) => ({ id, kind: "audio", stop() {}, getSettings: () => ({ deviceId: "mic1", echoCancellation }) });
+  const of = t => ({ getAudioTracks: () => [t], getTracks: () => [t] }), wrap = tracks => of(tracks[0]), live = track(true, "live"); let asked = null;
+  const gum = async c => { asked = c.audio; return of(track(false, "raw")); };
+  const session = await acquireRecordingMic(live, { untouched: false }, gum, wrap);
+  assert.equal(asked, null, "no second, less processed microphone is opened"); assert.equal(session.stream.getAudioTracks()[0], live, "exactly the signal the others hear");
+  assert.equal(session.separate, false, "stopping the recording must not stop the call's microphone"); assert.equal(session.echoRisk, false);
+  assert.equal((await acquireRecordingMic(track(false, "live"), { untouched: false }, gum, wrap)).echoRisk, true, "nothing cancels echo: warn");
+  const raw = await acquireRecordingMic(live, { untouched: true }, gum, wrap);
+  assert.deepEqual([asked.echoCancellation, asked.noiseSuppression, asked.autoGainControl], [false, false, false]); assert.equal(raw.separate, true);
+  const refused = await acquireRecordingMic(live, { untouched: true }, async () => { throw err("NotReadableError"); }, wrap);
+  assert.equal(refused.stream.getAudioTracks()[0], live, "falls back to the live microphone"); assert.equal(refused.separate, false);
 });
